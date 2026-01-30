@@ -23,6 +23,10 @@
 #include "refda/adm/ietf_network_base.h"
 #include "refda/adm/ietf_dtnma_agent.h"
 #include "refda/adm/ietf_dtnma_agent_acl.h"
+#if defined(ENABLE_ION_ADMS)
+#include "refda/adm/ion_adm_admin.h"
+#include "refda/adm/ltp_adm_agent.h"
+#endif
 #include <cace/amp/socket.h>
 #include <cace/ari/text.h>
 #include <cace/ari/macrofile.h>
@@ -139,19 +143,11 @@ int main(int argc, char *argv[])
         refda_adm_ietf_network_base_init(&agent);
         refda_adm_ietf_dtnma_agent_init(&agent);
         refda_adm_ietf_dtnma_agent_acl_init(&agent);
-#if 0
-  dtn_bp_agent_init();
-  dtn_ion_ionadmin_init();
-  dtn_ion_ipnadmin_init();
-  dtn_ion_ionsecadmin_init();
-  dtn_ion_ltpadmin_init();
-  dtn_ltp_agent_init();
-  dtn_ion_bpadmin_init();
-#ifdef BUILD_BPv6
-  dtn_sbsp_init();
-#else
-//  dtn_bpsec_init();
-#endif
+
+#if defined(ENABLE_ION_ADMS)
+        // ION statistics ADMs - requires ION daemon to be running
+        refda_adm_jpl_ion_admin_init(&agent);
+        refda_adm_jpl_ltp_agent_init(&agent);
 #endif
     }
 

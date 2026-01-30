@@ -54,6 +54,15 @@ set(HFILES
     "${CMAKE_CURRENT_SOURCE_DIR}/adm/ietf_dtnma_agent.h"
     "${CMAKE_CURRENT_SOURCE_DIR}/adm/ietf_dtnma_agent_acl.h"
 )
+
+# ION ADM headers (conditional)
+if(ENABLE_ION_ADMS)
+    list(APPEND HFILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/adm/ion_adm_admin.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/adm/ltp_adm_agent.h"
+    )
+endif(ENABLE_ION_ADMS)
+
 set(CFILES
     "agent.c"
     "endpoint.c"
@@ -94,6 +103,15 @@ set(CFILES
     "adm/ietf_dtnma_agent.c"
     "adm/ietf_dtnma_agent_acl.c"
 )
+
+# ION ADM sources (conditional)
+if(ENABLE_ION_ADMS)
+    list(APPEND CFILES
+        "adm/ion_adm_admin.c"
+        "adm/ltp_adm_agent.c"
+    )
+endif(ENABLE_ION_ADMS)
+
 add_library(refda)
 target_sources(refda PUBLIC ${HFILES})
 target_sources(refda PRIVATE ${CFILES})
@@ -102,6 +120,13 @@ target_include_directories(
   $<INSTALL_INTERFACE:$<INSTALL_PREFIX>/include>
 )
 target_link_libraries(refda PUBLIC cace)
+
+# ION ADM dependencies (conditional)
+if(ENABLE_ION_ADMS)
+    target_include_directories(refda PRIVATE ${ION_INCLUDE_DIRS})
+    target_link_libraries(refda PRIVATE ${ION_LIBRARIES})
+    target_compile_definitions(refda PUBLIC ENABLE_ION_ADMS=1)
+endif(ENABLE_ION_ADMS)
 
 install(
     TARGETS refda
